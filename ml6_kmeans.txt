@@ -1,0 +1,40 @@
+#Cell 1: Import libraries and load dataset
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+df = pd.read_csv("sales_data_sample.csv", encoding="latin1")
+df.head()
+
+#Cell 2: Pre-process the dataset
+X = df[['QUANTITYORDERED', 'PRICEEACH', 'SALES']]
+X = X.dropna()
+
+sc = StandardScaler()
+X = sc.fit_transform(X)
+
+#Cell 3: Elbow Method
+wcss = []
+
+for i in range(1, 11):
+    km = KMeans(n_clusters=i, random_state=42, n_init=10)
+    km.fit(X)
+    wcss.append(km.inertia_)
+
+plt.plot(range(1, 11), wcss, marker='o')
+plt.xlabel("Number of Clusters")
+plt.ylabel("WCSS")
+plt.title("Elbow Method")
+plt.show()
+
+#Cell 4: Implement K-Means Clustering
+km = KMeans(n_clusters=3, random_state=42, n_init=10)
+labels = km.fit_predict(X)
+
+plt.scatter(X[:, 0], X[:, 2], c=labels, cmap='rainbow')
+plt.xlabel("Quantity Ordered (Scaled)")
+plt.ylabel("Sales (Scaled)")
+plt.title("K-Means Clustering")
+plt.show()
+

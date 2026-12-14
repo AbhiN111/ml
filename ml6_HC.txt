@@ -1,0 +1,44 @@
+#Cell 1: Import libraries and load dataset
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.preprocessing import StandardScaler
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+df = pd.read_csv("sales_data_sample.csv", encoding="latin1")
+df.head()
+
+#Cell 2: Pre-process the dataset
+X = df[['QUANTITYORDERED', 'PRICEEACH', 'SALES']]
+X = X.dropna()
+
+sc = StandardScaler()
+X = sc.fit_transform(X)
+
+#Cell 3: Plot Dendrogram
+Z = linkage(X, method='ward')
+
+dendrogram(Z, truncate_mode='lastp', p=15)
+plt.title("Dendrogram")
+plt.xlabel("Clusters")
+plt.ylabel("Distance")
+plt.show()
+
+#Cell 4: Elbow Method
+distances = Z[-10:, 2][::-1]
+
+plt.plot(range(1, 11), distances, marker='o')
+plt.xlabel("Number of Clusters")
+plt.ylabel("Merge Distance")
+plt.title("Elbow Method")
+plt.show()
+
+#Cell 5: Implement Hierarchical Clustering
+hc = AgglomerativeClustering(n_clusters=3)
+labels = hc.fit_predict(X)
+
+plt.scatter(X[:, 0], X[:, 2], c=labels, cmap='rainbow')
+plt.xlabel("Quantity Ordered (Scaled)")
+plt.ylabel("Sales (Scaled)")
+plt.title("Hierarchical Clustering")
+plt.show()
